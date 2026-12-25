@@ -1,309 +1,88 @@
-/**
- * Mission Definitions
- *
- * This file contains all mission definitions for the space probe game.
- * Missions are organized by category (beginner, intermediate, advanced).
- */
+// Mission definitions. Every mission is judged on a single flight in GRAND TOUR mode and pays once.
 
-import { Mission, GameStats, MissionCategory, MissionReward } from '../types/mission';
-import { PLANET_ORBITS, PlanetName } from '../lib/threeSetup';
+import { GIANTS, PLANETS, PlanetName } from '../game/planets';
+import type { RunStats } from '../game/sim';
+import type { Mission, MissionCategory } from '../types/mission';
 
-// ====================================================================
-// Reward System - Credit Calculation
-// ====================================================================
+const REWARDS: Record<MissionCategory, number> = { beginner: 100, intermediate: 300, advanced: 600 };
 
-/**
- * Base rewards by mission category
- */
-const CATEGORY_REWARDS: Record<MissionCategory, number> = {
-    beginner: 100,
-    intermediate: 300,
-    advanced: 500,
-};
-
-/**
- * Calculate mission reward based on performance
- */
-function calculateMissionReward(category: MissionCategory, stats: GameStats): MissionReward {
-    const baseCredits = CATEGORY_REWARDS[category];
-    let bonusCredits = 0;
-
-    // Fuel efficiency bonus
-    if (stats.fuel >= 95) {
-        // Perfect: 95%+ fuel remaining
-        bonusCredits += 100;
-    } else if (stats.fuel >= 90 && category === 'beginner') {
-        bonusCredits += 50;
-    } else if (stats.fuel >= 80 && category === 'intermediate') {
-        bonusCredits += 100;
-    } else if (stats.fuel >= 70 && category === 'advanced') {
-        bonusCredits += 200;
-    }
-
-    return {
-        baseCredits,
-        bonusCredits,
-        totalCredits: baseCredits + bonusCredits,
-    };
-}
-
-// ====================================================================
-// Helper Functions - Mission Factories
-// ====================================================================
-
-/**
- * Creates a distance-based mission (distance from the sun)
- */
-function createDistanceMission(
+/** Mission that is done as soon as a number reaches its target. */
+function reach(
+    category: MissionCategory,
     id: string,
     title: string,
     description: string,
     target: number,
-    category: MissionCategory = 'beginner'
+    unit: string,
+    value: (stats: RunStats) => number,
+    reward = REWARDS[category],
 ): Mission {
     return {
-        id,
-        title,
-        description,
-        category,
-        target,
-        unit: 'AU',
-        progressField: 'distanceFromSun',
-        checkCompleted: (stats: GameStats) => stats.distanceFromSun >= target,
-        baseReward: CATEGORY_REWARDS[category],
-        calculateReward: (stats: GameStats) => calculateMissionReward(category, stats),
+        id, title, description, category, reward,
+        progress: (stats) => ({ value: Math.min(value(stats), target), target, unit }),
+        completed: (stats) => value(stats) >= target,
     };
 }
 
-/**
- * Creates a velocity-based mission
- */
-function createVelocityMission(
-    id: string,
-    title: string,
-    description: string,
-    target: number,
-    category: MissionCategory = 'beginner'
-): Mission {
-    return {
-        id,
-        title,
-        description,
-        category,
-        target,
-        unit: 'km/s',
-        progressField: 'velocity',
-        checkCompleted: (stats: GameStats) => stats.velocity >= target,
-        baseReward: CATEGORY_REWARDS[category],
-        calculateReward: (stats: GameStats) => calculateMissionReward(category, stats),
-    };
-}
+const visited = (stats: RunStats, planets: readonly PlanetName[]): number =>
+    planets.filter((p) => stats.visited.includes(p)).length;
 
-/**
- * Creates a slingshot count mission
- */
-function createSlingshotMission(
-    id: string,
-    title: string,
-    description: string,
-    target: number,
-    category: MissionCategory = 'beginner'
-): Mission {
-    return {
-        id,
-        title,
-        description,
-        category,
-        target,
-        unit: '回',
-        progressField: 'slingshots',
-        checkCompleted: (stats: GameStats) => stats.slingshots >= target,
-        baseReward: CATEGORY_REWARDS[category],
-        calculateReward: (stats: GameStats) => calculateMissionReward(category, stats),
-    };
-}
+export const ALL_MISSIONS: readonly Mission[] = [
+    // ------------------------------------------------------------ beginner
+    reach('beginner', 'reach-mars-orbit', '旅のはじまり', '1.5 AU(火星の軌道)に到達する', 1.5, 'AU', (s) => s.maxDistance),
+    reach('beginner', 'slingshot-1', 'はじめてのスイングバイ', '惑星をかすめて加速する', 1, '回', (s) => s.slingshots),
+    reach('beginner', 'orbs-30', 'エネルギー回収', 'エネルギーを30個集める', 30, '個', (s) => s.orbs),
+    reach('beginner', 'gates-5', 'ゲートランナー', 'ゲートを5つ通過する', 5, '個', (s) => s.gates),
+    reach('beginner', 'combo-3', 'つながる軌道', 'コンボを×3にする', 3, '倍', (s) => s.bestMultiplier),
+    reach('beginner', 'speed-80', '高速飛行', '80 km/sに達する', 80, 'km/s', (s) => s.topSpeed),
 
-/**
- * Creates a fuel efficiency mission (distance from the sun + fuel requirement)
- */
-function createFuelEfficiencyMission(
-    id: string,
-    title: string,
-    description: string,
-    distanceTarget: number,
-    fuelTarget: number,
-    category: MissionCategory = 'beginner'
-): Mission {
-    return {
-        id,
-        title,
-        description,
-        category,
-        target: distanceTarget,
-        unit: 'AU',
-        progressField: 'distanceFromSun',
-        checkCompleted: (stats: GameStats) =>
-            stats.distanceFromSun >= distanceTarget && stats.fuel >= fuelTarget,
-        baseReward: CATEGORY_REWARDS[category],
-        calculateReward: (stats: GameStats) => calculateMissionReward(category, stats),
-    };
-}
+    // ------------------------------------------------------------ intermediate
+    reach('intermediate', 'reach-5au', '5 AU到達', '木星の軌道に到達する', 5, 'AU', (s) => s.maxDistance),
+    {
+        id: 'fuel-efficient', title: '燃料節約', description: '燃料を50%以上残して5 AUに到達する',
+        category: 'intermediate', reward: REWARDS.intermediate,
+        progress: (s) => ({ value: Math.min(s.maxDistance, 5), target: 5, unit: 'AU' }),
+        completed: (s) => s.distanceFromSun >= 5 && s.fuel >= 50,
+    },
+    reach('intermediate', 'slingshot-3', 'スイングバイマスター', '1回の飛行で3回スイングバイする', 3, '回', (s) => s.slingshots),
+    reach('intermediate', 'perfect-1', '紙一重', 'PERFECTのスイングバイを決める', 1, '回', (s) => s.ratings.perfect),
+    reach('intermediate', 'near-miss-5', '命知らず', '小惑星と5回すれすれですれ違う', 5, '回', (s) => s.nearMisses),
+    reach('intermediate', 'orbit-jupiter', '木星軌道投入', '木星のまわりを1周する', 1, '周', (s) => (s.lapped.includes('Jupiter') ? 1 : 0)),
+    reach('intermediate', 'speed-120', '太陽系最速へ', '120 km/sに達する', 120, 'km/s', (s) => s.topSpeed),
+    reach('intermediate', 'jupiter-saturn', 'パイオニア航路', '木星と土星の両方を訪れる', 2, '惑星', (s) => visited(s, ['Jupiter', 'Saturn'])),
 
-/**
- * Creates a planet orbit reach mission
- * @param id Mission ID
- * @param planetName Planet name (Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Neptune)
- * @param tolerance Tolerance range in AU (default: 0.2 AU)
- * @param category Mission category
- * @param requiredDuration Required time in seconds to stay in orbit range (default: 10 seconds)
- * @param requiredVelocity Required insertion velocity in km/s (optional)
- * @param velocityTolerance Velocity tolerance in km/s (optional, default: 5 km/s)
- */
-function createOrbitReachMission(
-    id: string,
-    planetName: PlanetName,
-    tolerance: number = 0.2,
-    category: MissionCategory = 'beginner',
-    requiredDuration: number = 10,
-    requiredVelocity?: number,
-    velocityTolerance: number = 5
-): Mission {
-    const targetOrbit = PLANET_ORBITS[planetName];
-
-    // Build description based on whether velocity requirement exists
-    let description = `${planetName}の軌道半径（${targetOrbit.toFixed(2)} AU）に`;
-    if (requiredVelocity) {
-        description += `${requiredVelocity} ± ${velocityTolerance} km/sで侵入し、`;
-    }
-    description += `${requiredDuration}秒間滞在`;
-
-    return {
-        id,
-        title: `${planetName}軌道投入`,
-        description,
-        category,
-        target: targetOrbit,
-        unit: 'AU',
-        progressField: 'distanceFromSun',
-        requiredDuration,
-        requiredVelocity,
-        velocityTolerance,
-        checkCompleted: (stats: GameStats) => {
-            const diff = Math.abs(stats.distanceFromSun - targetOrbit);
-            const inRange = diff <= tolerance;
-            const timeInOrbit = stats.orbitTimes[id] || 0;
-            return inRange && timeInOrbit >= requiredDuration;
-        },
-        baseReward: CATEGORY_REWARDS[category],
-        calculateReward: (stats: GameStats) => calculateMissionReward(category, stats),
-    };
-}
-
-// ====================================================================
-// Mission Definitions
-// ====================================================================
-
-/**
- * Beginner Missions - Easy goals for new players
- */
-export const BEGINNER_MISSIONS: Mission[] = [
-    createDistanceMission(
-        'reach-1au',
-        '1 AU到達',
-        '地球の公転軌道半径に到達',
-        1,
-        'beginner'
-    ),
+    // ------------------------------------------------------------ advanced
+    reach('advanced', 'interstellar', '星間空間へ', '太陽圏の境界を越える', 36, 'AU', (s) => s.maxDistance),
+    reach('advanced', 'sun-dive', '太陽ダイブ', '太陽をかすめて生還する', 1, '回', (s) => s.sunDives),
+    reach('advanced', 'combo-8', '途切れない線', 'コンボを最大の×8にする', 8, '倍', (s) => s.bestMultiplier),
+    reach('advanced', 'speed-200', '光を追う者', '200 km/sに達する', 200, 'km/s', (s) => s.topSpeed),
+    reach('advanced', 'perfect-5', '重力の名手', '1回の飛行でPERFECTを5回決める', 5, '回', (s) => s.ratings.perfect, 800),
+    reach('advanced', 'grand-tour', 'グランドツアー', '木星・土星・天王星・海王星をすべて訪れる', GIANTS.length, '惑星', (s) => visited(s, GIANTS), 1000),
+    {
+        id: 'untouched', title: '無傷の旅人', description: '一度も被弾せずに太陽圏の境界を越える',
+        category: 'advanced', reward: 1000,
+        progress: (s) => ({ value: s.hits === 0 ? Math.min(s.maxDistance, 36) : 0, target: 36, unit: 'AU' }),
+        completed: (s) => s.finished && s.hits === 0,
+    },
+    reach('advanced', 'all-planets', '8惑星制覇', '1回の飛行で太陽系の全惑星を訪れる', PLANETS.length, '惑星', (s) => s.visited.length, 1500),
 ];
 
-/**
- * Intermediate Missions - Medium difficulty challenges
- */
-export const INTERMEDIATE_MISSIONS: Mission[] = [
-    createDistanceMission(
-        'reach-5au',
-        '5 AU到達',
-        '木星軌道付近に到達',
-        5,
-        'intermediate'
-    ),
-    createOrbitReachMission(
-        'reach-jupiter-orbit',
-        'Jupiter',
-        0.3,
-        'intermediate',
-        10,
-        13,  // Required velocity: 13 km/s (approximately Jupiter's orbital velocity)
-        1    // Velocity tolerance: ±1 km/s
-    ),
-    createVelocityMission(
-        'speed-20',
-        '高速飛行',
-        '20 km/s以上の速度を達成',
-        20,
-        'intermediate'
-    ),
-    createSlingshotMission(
-        'slingshot-3',
-        'スイングバイマスター',
-        '3回以上のスイングバイ実行',
-        3,
-        'intermediate'
-    ),
-    createFuelEfficiencyMission(
-        'fuel-efficient',
-        '燃料節約',
-        '燃料50%以上残して5 AU到達',
-        5,
-        50,
-        'intermediate'
-    ),
+export const MISSION_CATEGORIES: readonly { id: MissionCategory; label: string }[] = [
+    { id: 'beginner', label: '初級' },
+    { id: 'intermediate', label: '中級' },
+    { id: 'advanced', label: '上級' },
 ];
 
-/**
- * Advanced Missions - Difficult challenges for experienced players
- */
-export const ADVANCED_MISSIONS: Mission[] = [
-    // Advanced missions can be added here in the future
-];
-
-/**
- * All missions combined
- */
-export const ALL_MISSIONS: Mission[] = [
-    ...BEGINNER_MISSIONS,
-    ...INTERMEDIATE_MISSIONS,
-    ...ADVANCED_MISSIONS,
-];
-
-// ====================================================================
-// Utility Functions
-// ====================================================================
-
-/**
- * Get missions by category
- */
-export function getMissionsByCategory(category: MissionCategory): Mission[] {
-    return ALL_MISSIONS.filter(mission => mission.category === category);
-}
-
-/**
- * Get mission by ID
- */
 export function getMissionById(id: string): Mission | undefined {
-    return ALL_MISSIONS.find(mission => mission.id === id);
+    return ALL_MISSIONS.find((mission) => mission.id === id);
 }
 
-/**
- * Get total number of missions
- */
-export function getTotalMissionCount(): number {
-    return ALL_MISSIONS.length;
+/** Missions the current flight has just finished. */
+export function newlyCompleted(stats: RunStats, done: readonly string[]): Mission[] {
+    return ALL_MISSIONS.filter((mission) => !done.includes(mission.id) && mission.completed(stats));
 }
 
-/**
- * Get completed missions count
- */
-export function getCompletedMissionsCount(stats: GameStats): number {
-    return ALL_MISSIONS.filter(mission => mission.checkCompleted(stats)).length;
+/** The next goal to show during a flight: the first open one, easiest category first. */
+export function nextMission(done: readonly string[]): Mission | null {
+    return ALL_MISSIONS.find((mission) => !done.includes(mission.id)) ?? null;
 }

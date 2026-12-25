@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- The Voyager Golden Record with a slingshot course swinging past its centre -->
+  <rect width="64" height="64" rx="14" fill="#050608"/>
+  <circle cx="32" cy="32" r="25" fill="#f0b64e"/>
+  <g fill="none" stroke="#a8742a" stroke-width="1.4">
+    <circle cx="32" cy="32" r="21"/>
+    <circle cx="32" cy="32" r="17"/>
+    <circle cx="32" cy="32" r="13"/>
+  </g>
+  <circle cx="32" cy="32" r="6.5" fill="#050608"/>
+  <path d="M7 50C20 47 24 40 24 32a8 8 0 0 1 14-5.300C44 33 47 20 57 9" fill="none" stroke="#050608" stroke-width="8" stroke-linecap="round"/>
+  <path d="M7 50C20 47 24 40 24 32a8 8 0 0 1 14-5.300C44 33 47 20 57 9" fill="none" stroke="#dff3ff" stroke-width="4" stroke-linecap="round"/>
+</svg>

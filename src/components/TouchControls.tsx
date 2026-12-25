@@ -1,95 +1,79 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
+import { unlockAudio } from '../audio';
+import type { GameEngine } from '../engine/engine';
+import type { ControlKey } from '../engine/input';
 
-const TouchControls: React.FC = () => {
-    const handleTouchStart = (key: 'left' | 'right' | 'up' | 'down') => (e: React.TouchEvent | React.MouseEvent) => {
+interface HoldButtonProps {
+    engine: GameEngine | null;
+    control: ControlKey;
+    label: string;
+    className: string;
+    children: React.ReactNode;
+}
+
+/** Pressed for as long as a finger rests on it, even if the finger slides off the edge. */
+const HoldButton: React.FC<HoldButtonProps> = ({ engine, control, label, className, children }) => {
+    const hold = (e: React.PointerEvent<HTMLButtonElement>) => {
         e.preventDefault();
-        // Set input state
-        const inputState = (window as any).__gameInputState;
-        if (inputState) {
-            inputState[key] = true;
-        }
-
-        // Play engine sound directly in touch event handler (mobile audio policy requirement)
-        if (key === 'up') {
-            const soundEffects = (window as any).__soundEffects;
-            if (soundEffects && soundEffects.isInitialized) {
-                soundEffects.play('ENGINE_THRUST');
-                console.log('Touch: Playing ENGINE_THRUST');
-            }
-        }
+        e.currentTarget.setPointerCapture(e.pointerId);
+        e.currentTarget.dataset.held = 'true';
+        // Also wakes the sound up again after iOS has suspended it in the background
+        unlockAudio();
+        engine?.press(control, true);
     };
-
-    const handleTouchEnd = (key: 'left' | 'right' | 'up' | 'down') => (e: React.TouchEvent | React.MouseEvent) => {
-        e.preventDefault();
-        const inputState = (window as any).__gameInputState;
-        if (inputState) {
-            inputState[key] = false;
-        }
-
-        // Stop engine sound directly in touch event handler
-        if (key === 'up') {
-            const soundEffects = (window as any).__soundEffects;
-            if (soundEffects && soundEffects.isInitialized) {
-                soundEffects.stop('ENGINE_THRUST');
-                console.log('Touch: Stopped ENGINE_THRUST');
-            }
-        }
+    const release = (e: React.PointerEvent<HTMLButtonElement>) => {
+        delete e.currentTarget.dataset.held;
+        engine?.press(control, false);
     };
+    return (
+        <button
+            type="button"
+            className={`touch-button ${className}`}
+            aria-label={label}
+            onPointerDown={hold}
+            onPointerUp={release}
+            onPointerCancel={release}
+            onLostPointerCapture={release}
+            onContextMenu={(e) => e.preventDefault()}
+        >
+            {children}
+        </button>
+    );
+};
+
+/** On-screen buttons. CSS shows them only on devices whose main pointer is a finger. */
+const TouchControls: React.FC<{ engine: GameEngine | null }> = ({ engine }) => {
+    const rootRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        const root = rootRef.current;
+        if (!root) return;
+        // React attaches touch listeners as passive, which cannot stop double-tap zoom
+        const block = (e: TouchEvent) => e.preventDefault();
+        root.addEventListener('touchstart', block, { passive: false });
+        return () => root.removeEventListener('touchstart', block);
+    }, []);
 
     return (
-        <>
-            {/* Bottom-right: Arrow buttons */}
-            <div className="touch-arrows">
-                <div className="touch-row">
-                    <button
-                        className="touch-btn touch-btn-up"
-                        onTouchStart={handleTouchStart('up')}
-                        onTouchEnd={handleTouchEnd('up')}
-                        onTouchCancel={handleTouchEnd('up')}
-                        onMouseDown={handleTouchStart('up')}
-                        onMouseUp={handleTouchEnd('up')}
-                        onMouseLeave={handleTouchEnd('up')}
-                    >
-                        ↑
-                    </button>
-                </div>
-                <div className="touch-row">
-                    <button
-                        className="touch-btn touch-btn-left"
-                        onTouchStart={handleTouchStart('left')}
-                        onTouchEnd={handleTouchEnd('left')}
-                        onTouchCancel={handleTouchEnd('left')}
-                        onMouseDown={handleTouchStart('left')}
-                        onMouseUp={handleTouchEnd('left')}
-                        onMouseLeave={handleTouchEnd('left')}
-                    >
-                        ←
-                    </button>
-                    <button
-                        className="touch-btn touch-btn-down"
-                        onTouchStart={handleTouchStart('down')}
-                        onTouchEnd={handleTouchEnd('down')}
-                        onTouchCancel={handleTouchEnd('down')}
-                        onMouseDown={handleTouchStart('down')}
-                        onMouseUp={handleTouchEnd('down')}
-                        onMouseLeave={handleTouchEnd('down')}
-                    >
-                        ↓
-                    </button>
-                    <button
-                        className="touch-btn touch-btn-right"
-                        onTouchStart={handleTouchStart('right')}
-                        onTouchEnd={handleTouchEnd('right')}
-                        onTouchCancel={handleTouchEnd('right')}
-                        onMouseDown={handleTouchStart('right')}
-                        onMouseUp={handleTouchEnd('right')}
-                        onMouseLeave={handleTouchEnd('right')}
-                    >
-                        →
-                    </button>
-                </div>
+        <div className="touch" ref={rootRef}>
+            <div className="touch-steer">
+                <HoldButton engine={engine} control="left" label="左へ旋回" className="steer">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-8 7 8 7" /></svg>
+                </HoldButton>
+                <HoldButton engine={engine} control="right" label="右へ旋回" className="steer">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l8 7-8 7" /></svg>
+                </HoldButton>
             </div>
-        </>
+            <div className="touch-power">
+                <HoldButton engine={engine} control="down" label="減速" className="brake">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7" /></svg>
+                </HoldButton>
+                <HoldButton engine={engine} control="up" label="加速" className="thrust">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7" /></svg>
+                </HoldButton>
+                <HoldButton engine={engine} control="boost" label="ブースト" className="boost">BOOST</HoldButton>
+            </div>
+        </div>
     );
 };
 

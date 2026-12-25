@@ -1,70 +1,89 @@
-# Space Probe Game - Next.js Version
+# ORBITAL LINES (space-probe-game-next)
 
-This project is a space probe game built using React and Next.js, leveraging Three.js for rendering 3D graphics. The game simulates a space probe navigating through the solar system, allowing players to control the probe and perform slingshot maneuvers around planets.
+A browser game about slingshots. You launch from Earth, skim past planets to steal some of their speed, and try to leave the solar system before radio contact runs out. Built with Next.js, React and Three.js. The interface is in Japanese.
 
-## Project Structure
+## Getting started
 
-```
-space-probe-game-next
-├── src
-│   ├── app
-│   │   ├── layout.tsx        # Layout component for the application
-│   │   ├── page.tsx          # Main entry point for the application
-│   │   └── globals.css       # Global CSS styles
-│   ├── components
-│   │   ├── GameCanvas.tsx    # Component for rendering the game canvas
-│   │   ├── HUD.tsx           # Component for displaying the HUD
-│   │   └── Controls.tsx      # Component for game controls
-│   ├── lib
-│   │   └── threeSetup.ts     # Three.js setup logic
-│   └── types
-│       └── index.d.ts        # TypeScript types and interfaces
-├── public
-│   └── robots.txt            # Robots.txt for search engine indexing
-├── package.json               # npm configuration file
-├── next.config.js            # Next.js configuration settings
-├── tsconfig.json             # TypeScript configuration file
-├── .eslintrc.json            # ESLint configuration file
-├── .gitignore                 # Git ignore file
-└── README.md                  # Project documentation
+```bash
+npm install
+npm run dev        # http://localhost:3000
 ```
 
-## Getting Started
+| Command | What it does |
+|---|---|
+| `npm run dev` | Development server |
+| `npm run build` | Production build |
+| `npm start` | Serve the production build |
+| `npx vitest run` | Unit tests, once (`npm test` keeps watching) |
+| `npm run lint` | ESLint, configured in `eslint.config.mjs` |
 
-To get started with the project, follow these steps:
+## How to play
 
-1. **Clone the repository:**
-   ```bash
-   git clone <repository-url>
-   cd space-probe-game-next
-   ```
+**グランドツアー (Grand Tour)** is the scored mode. Cross the boundary at 36 AU to win.
 
-2. **Install dependencies:**
-   ```bash
-   npm install
-   ```
+- The glowing line is your real future path. Steer it past a planet: the closer you pass, the better the rating (GOOD, GREAT, PERFECT) and the bigger the push.
+- Radio contact starts at 60 seconds. The first visit to each planet adds up to 30, with a maximum of 90.
+- Orbs and gates give fuel and build a combo of up to ×8. Rocks cost shield, unless you are boosting: then they shatter.
+- Points become credits, and credits buy upgrades in the hangar. There are 22 missions, six ranks, and a ghost of your best run to race against.
 
-3. **Run the development server:**
-   ```bash
-   npm run dev
-   ```
+**自由飛行 (Free Flight)** is a sandbox: endless fuel, no damage, no clock, and adjustable physics.
 
-4. **Open your browser and navigate to:**
-   ```
-   http://localhost:3000
-   ```
+| Key | Action |
+|---|---|
+| ← → or A D | Turn |
+| ↑ ↓ or W S | Accelerate, brake |
+| Shift, Z or X | Boost |
+| C | Change the view (chase, cockpit, top, free) |
+| T or Tab | Change the target |
+| F | Speed up time (Free Flight only) |
+| Space, P or Esc | Pause |
+| R | Restart |
+| M | Mute |
 
-## Features
+Phones and tablets get on-screen buttons.
 
-- **3D Graphics:** Utilizes Three.js for rendering the game environment and objects.
-- **Interactive Controls:** Players can control the probe using keyboard inputs.
-- **Dynamic HUD:** Displays real-time information about the probe's status, velocity, distance, and fuel.
-- **Slingshot Mechanics:** Players can perform slingshot maneuvers around planets to gain speed and distance.
+## Project structure
 
-## Contributing
+```
+src/
+  app/         Page, layout, global styles
+  game/        Rules: flight, scoring, upgrades, save file. No DOM, no three.js
+  lib/         Physics, planet positions and path prediction, small helpers
+  engine/      Runs the game loop and connects rules, picture, sound and interface
+  scene/       Everything drawn with three.js
+  audio/       Synthesised sound effects and music playback
+  components/  React interface
+  data/        Mission list
+tools/blender/ Scripts that build the PATHFINDER model and render the hangar pictures
+public/        Models, textures, fonts, sounds
+```
 
-Contributions are welcome! If you have suggestions for improvements or new features, feel free to open an issue or submit a pull request.
+Good places to start:
 
-## License
+- `src/game/tuning.ts` holds the numbers that shape how the game feels.
+- `src/data/missions.ts` holds the missions.
+- `src/game/sim.ts` is one complete flight. It runs in plain Node, so rules can be tested without a browser.
 
-This project is licensed under the MIT License. See the LICENSE file for more details.
+More detail, in Japanese: `SPEC.md` (start with the version 3.0 section) and `SOUND_EFFECTS_SETUP.md`.
+
+## Rebuilding the Blender assets
+
+Only needed if you change the model. Made with Blender 5.3.
+
+```bash
+blender -b --factory-startup -P tools/blender/build_pathfinder.py -- public/models/pathfinder.glb
+blender -b --factory-startup -P tools/blender/render_thumbnails.py -- public/models/pathfinder.glb
+```
+
+## Licences
+
+The code is under the MIT License (text in `SPEC.md`, appendix B). The assets have their own terms:
+
+| Asset | Licence |
+|---|---|
+| PATHFINDER model | Made for this project |
+| [Space Fighter](https://sketchfab.com/3d-models/space-fighter-e766136d4871441289d37d44a4bbcd3b) by Comrade1280 | CC BY 4.0 |
+| [LEGO 885 - Space Scooter](https://sketchfab.com/3d-models/lego-885-space-scooter-4c0cf8e15c414061ae7bb7747a3d4c36) by HansWurschd | **CC BY-NC 4.0: non-commercial use only** |
+| Planet textures by [Solar System Scope](https://www.solarsystemscope.com/textures/) | CC BY 4.0 |
+| Space Mono, IBM Plex Sans JP | SIL Open Font License 1.1 |
+| Music (`public/audio/bgm`) and engine loop (`public/sounds`) | **Not recorded. Check the source before publishing** |
