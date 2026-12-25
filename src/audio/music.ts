@@ -8,13 +8,20 @@ export interface MusicTrack {
 export const MUSIC_TRACKS: readonly MusicTrack[] = [
     { name: 'Cinematic', path: '/audio/bgm/Cinematic.mp3' },
     { name: 'Study Buddy', path: '/audio/bgm/Study Buddy.mp3' },
+    // HoliznaCC0, "Only In The Milky Way" parts 1 and 2 (CC0)
+    ...['Deja Vu', 'Dreams', 'Love', 'Old Age', 'Boredom', 'Childhood', 'Street Names', 'Anxiety']
+        .map((name) => ({ name, path: `/audio/bgm/${name}.mp3` })),
 ];
+
+/** Setting that plays every track in turn */
+export const ALL_TRACKS = 'all';
 
 const TICK = 50;
 
 export class Music {
     private audio: HTMLAudioElement | null = null;
     private track = MUSIC_TRACKS[0].path;
+    private all = false;
     private volume = 0.35;
     private enabled = true;
     private allowed = false;
@@ -32,14 +39,26 @@ export class Music {
     configure(enabled: boolean, volume: number, track: string): void {
         this.enabled = enabled;
         this.volume = volume;
+        const all = track === ALL_TRACKS;
         // Settings may name a file that no longer exists
-        const path = MUSIC_TRACKS.some((t) => t.path === track) ? track : MUSIC_TRACKS[0].path;
+        let path = MUSIC_TRACKS.some((t) => t.path === track) ? track : MUSIC_TRACKS[0].path;
+        // Start anywhere, but never cut off what is playing already
+        if (all) path = this.all || this.audio ? this.track : MUSIC_TRACKS[Math.floor(Math.random() * MUSIC_TRACKS.length)].path;
+        this.all = all;
+        if (this.audio) this.audio.loop = !all;
         if (path !== this.track) {
             this.track = path;
             if (this.audio) this.audio.src = path;
         }
         this.sync();
     }
+
+    private readonly next = (): void => {
+        const i = MUSIC_TRACKS.findIndex((t) => t.path === this.track);
+        this.track = MUSIC_TRACKS[(i + 1) % MUSIC_TRACKS.length].path;
+        if (this.audio) this.audio.src = this.track;
+        this.sync();
+    };
 
     /** @param level 1 = full volume */
     setDuck(level: number): void {
@@ -54,7 +73,8 @@ export class Music {
             if (!this.audio) {
                 // Created on first use only: an <audio> element at page load upsets mobile Safari
                 this.audio = new Audio(this.track);
-                this.audio.loop = true;
+                this.audio.loop = !this.all;
+                this.audio.addEventListener('ended', this.next);
                 this.audio.volume = 0;
             }
             if (this.audio.paused && !document.hidden) {

@@ -258,8 +258,6 @@ export class GameEngine {
             stage.rig.setView(settings.view, stage.probePosition);
             flightHud.set({ view: settings.view });
         }
-        sound.setVolume(settings.soundVolume, settings.sound);
-        music.configure(settings.music, settings.musicVolume, settings.musicTrack);
         if (settings.model !== this.model) {
             this.model = settings.model;
             void stage.ship.load(settings.model as ShipModelId);
@@ -713,7 +711,6 @@ export class GameEngine {
     private readonly resize = (): void => this.stage.resize();
 
     private readonly visibility = (): void => {
-        music.setHidden(document.hidden);
         if (document.hidden) {
             this.setPaused(true);
             sound.hush();

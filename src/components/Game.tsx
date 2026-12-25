@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { sound, unlockAudio } from '../audio';
+import { followSettings, sound, unlockAudio } from '../audio';
 import { GameEngine } from '../engine/engine';
 import { flightHud } from '../engine/hud';
 import { openProfile, profile } from '../engine/profile';
@@ -38,7 +38,9 @@ const Game: React.FC = () => {
 
     useEffect(() => {
         openProfile();
+        const unfollow = followSettings();
         return () => {
+            unfollow();
             engineRef.current?.dispose();
             engineRef.current = null;
         };

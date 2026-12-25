@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { sound, unlockAudio } from '../audio';
-import { MUSIC_TRACKS } from '../audio/music';
+import { ALL_TRACKS, MUSIC_TRACKS } from '../audio/music';
 import { changeSettings, eraseProgress, profile } from '../engine/profile';
 import { DEFAULT_SETTINGS, PHYSICS_RANGE, Settings } from '../game/progress';
 import { useStore } from '../lib/store';
@@ -67,6 +67,7 @@ const SettingsPanel: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                 <label className="choice">
                     <span>曲</span>
                     <select value={settings.musicTrack} disabled={!settings.music} onChange={(e) => changeSettings({ musicTrack: e.target.value })}>
+                        <option value={ALL_TRACKS}>全曲を順番に</option>
                         {MUSIC_TRACKS.map((track) => <option key={track.path} value={track.path}>{track.name}</option>)}
                     </select>
                 </label>

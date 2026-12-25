@@ -91,7 +91,7 @@ components (React) ← flightHud ← engine → scene (three.js)
 
 - iPhoneとiPadの実機では確認していない。
 - 音の仕上がりは、耳で確認していない。
-- 音楽とエンジン音の入手元とライセンスは記録がない。
+- エンジン音(MATTIX、CC BY)は作者の表記が必要。音源の一覧は `SOUND_EFFECTS_SETUP.md` にある。
 - 機体「LEGO 885 - Space Scooter」はCC BY-NC 4.0で、営利目的には使えない。
 
 ---

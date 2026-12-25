@@ -87,4 +87,6 @@ The code is under the MIT License (text in `SPEC.md`, appendix B). The assets ha
 | [LEGO 885 - Space Scooter](https://sketchfab.com/3d-models/lego-885-space-scooter-4c0cf8e15c414061ae7bb7747a3d4c36) by HansWurschd | **CC BY-NC 4.0: non-commercial use only** |
 | Planet textures by [Solar System Scope](https://www.solarsystemscope.com/textures/) | CC BY 4.0 |
 | Space Mono, IBM Plex Sans JP | SIL Open Font License 1.1 |
-| Music (`public/audio/bgm`) and engine loop (`public/sounds/engine`) | **Not recorded. Check the source before publishing** |
+| Music: Cinematic, Study Buddy | By yosihitoyasuda, according to the tags in the files |
+| Music: the other eight tracks, from [Only In The Milky Way](https://freemusicarchive.org/music/holiznacc0/only-in-the-milky-way-part-1) by HoliznaCC0 | CC0 1.0 |
+| Engine loop: Satellite Approaching An Unknown Planet 02 by Mattias "MATTIX" Lahoud | Creative Commons Attribution, according to the tags in the file |

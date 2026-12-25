@@ -21,6 +21,16 @@ const AboutPanel: React.FC<{ onClose: () => void }> = ({ onClose }) => (
             </ul>
             <h3>惑星のテクスチャ</h3>
             <ul><li>{link('https://www.solarsystemscope.com/textures/', 'Solar System Scope')}、CC BY 4.0</li></ul>
+            <h3>音楽と音</h3>
+            <ul>
+                <li>Cinematic、Study Buddy: yosihitoyasuda</li>
+                <li>
+                    {link('https://freemusicarchive.org/music/holiznacc0/only-in-the-milky-way-part-1', 'Only In The Milky Way')} by HoliznaCC0(8曲)、
+                    {link('https://creativecommons.org/publicdomain/zero/1.0/', 'CC0 1.0')}
+                </li>
+                <li>エンジン音: Satellite Approaching An Unknown Planet 02 by Mattias &quot;MATTIX&quot; Lahoud、CC BY(再生時に加工)</li>
+                <li>そのほかの効果音: このゲームのために制作(tools/audio)</li>
+            </ul>
             <h3>書体</h3>
             <ul><li>Space Mono、IBM Plex Sans JP(SIL Open Font License 1.1)</li></ul>
             <h3>ソフトウェア</h3>

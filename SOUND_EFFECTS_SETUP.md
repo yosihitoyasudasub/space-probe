@@ -61,4 +61,10 @@ python tools/audio/build_sounds.py public/sounds/fx explosion hit
 
 ## 音源の出どころ
 
-音楽2曲と `thrust-loop.mp3` は、入手元とライセンスの記録がありません。公開する前に確認してください。
+| 音 | 作者 | 条件 |
+|---|---|---|
+| Cinematic、Study Buddy | yosihitoyasuda(ファイルのタグによる) | 自作曲 |
+| ほかの音楽8曲 | HoliznaCC0「[Only In The Milky Way](https://freemusicarchive.org/music/holiznacc0/only-in-the-milky-way-part-1)」 | CC0。表記の義務なし |
+| `thrust-loop.mp3` | Mattias "MATTIX" Lahoud「Satellite Approaching An Unknown Planet 02」(ファイルのタグによる) | CC BY。**作者の表記が必要** |
+
+追加した8曲は、音量を約−14 LUFSにそろえてあります。曲を足すときも、これに合わせてください。表記はゲーム内の「クレジット表記」(`AboutPanel.tsx`)に書きます。
