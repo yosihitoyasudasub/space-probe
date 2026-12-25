@@ -60,7 +60,7 @@ components (React) ← flightHud ← engine → scene (three.js)
 | `src/lib` | 物理計算、惑星の位置、軌道予測 | DOMとthree.jsを使わない |
 | `src/game` | 1回の飛行、得点、強化、保存 | 同上。乱数は種を渡す。Nodeだけで動かせる |
 | `src/scene` | 3D描画 | `GameSim` を読むだけで、変更しない |
-| `src/audio` | 効果音の合成と音楽 | `SOUND_EFFECTS_SETUP.md` を参照 |
+| `src/audio` | 効果音と音楽の再生 | `SOUND_EFFECTS_SETUP.md` を参照 |
 | `src/engine` | ゲームループと、各層の橋渡し | |
 | `src/components` | 画面 | 飛行中の値は `flightHud` から読む |
 

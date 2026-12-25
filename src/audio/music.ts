@@ -58,7 +58,10 @@ export class Music {
                 this.audio.volume = 0;
             }
             if (this.audio.paused && !document.hidden) {
-                this.audio.play().catch((error) => console.warn('Music could not be started:', error));
+                this.audio.play().catch((error) => {
+                    // AbortError only means it was paused again before it had begun
+                    if (error?.name !== 'AbortError') console.warn('Music could not be started:', error);
+                });
             }
         }
         this.glide();

@@ -51,10 +51,11 @@ src/
   lib/         Physics, planet positions and path prediction, small helpers
   engine/      Runs the game loop and connects rules, picture, sound and interface
   scene/       Everything drawn with three.js
-  audio/       Synthesised sound effects and music playback
+  audio/       Playback of sound effects and music
   components/  React interface
   data/        Mission list
 tools/blender/ Scripts that build the PATHFINDER model and render the hangar pictures
+tools/audio/   Script that builds the sound effects
 public/        Models, textures, fonts, sounds
 ```
 
@@ -81,9 +82,9 @@ The code is under the MIT License (text in `SPEC.md`, appendix B). The assets ha
 
 | Asset | Licence |
 |---|---|
-| PATHFINDER model | Made for this project |
+| PATHFINDER model, sound effects (`public/sounds/fx`) | Made for this project |
 | [Space Fighter](https://sketchfab.com/3d-models/space-fighter-e766136d4871441289d37d44a4bbcd3b) by Comrade1280 | CC BY 4.0 |
 | [LEGO 885 - Space Scooter](https://sketchfab.com/3d-models/lego-885-space-scooter-4c0cf8e15c414061ae7bb7747a3d4c36) by HansWurschd | **CC BY-NC 4.0: non-commercial use only** |
 | Planet textures by [Solar System Scope](https://www.solarsystemscope.com/textures/) | CC BY 4.0 |
 | Space Mono, IBM Plex Sans JP | SIL Open Font License 1.1 |
-| Music (`public/audio/bgm`) and engine loop (`public/sounds`) | **Not recorded. Check the source before publishing** |
+| Music (`public/audio/bgm`) and engine loop (`public/sounds/engine`) | **Not recorded. Check the source before publishing** |
