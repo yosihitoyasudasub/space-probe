@@ -1,7 +1,7 @@
 // The probe itself: model loading, engine flames, shield bubble, banking.
 
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { damp } from '../lib/rng';
 import { FALLOFF, NOISE } from './glsl';
 

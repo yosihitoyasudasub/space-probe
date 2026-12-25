@@ -2,7 +2,7 @@
 // mapping, speed streaks, film grain, vignette, damage tint and radio static.
 
 import * as THREE from 'three';
-import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass';
+import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
 import { Bloom, SCREEN_VERTEX } from './bloom';
 import type { Quality } from './quality';
 

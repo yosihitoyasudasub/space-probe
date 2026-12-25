@@ -3,7 +3,7 @@
 // Filters after Jimenez, "Next Generation Post Processing in Call of Duty: Advanced Warfare" (2014).
 
 import * as THREE from 'three';
-import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass';
+import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
 
 const LEVELS = 6;
 

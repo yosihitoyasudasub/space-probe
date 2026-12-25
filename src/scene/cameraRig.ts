@@ -2,7 +2,7 @@
 // turns, widen with speed and keep the planet in frame during a fly-by.
 
 import * as THREE from 'three';
-import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { CAMERA } from '../lib/constants';
 import { clamp, damp, lerp } from '../lib/rng';
 

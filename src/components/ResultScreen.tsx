@@ -32,15 +32,12 @@ function advice(result: RunResult): string {
 function useCountUp(target: number, seconds: number): number {
     const [value, setValue] = useState(0);
     useEffect(() => {
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || target === 0) {
-            setValue(target);
-            return;
-        }
+        const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches || target === 0;
         let raf = 0;
         let ticks = 0;
         const start = performance.now();
         const frame = (now: number) => {
-            const t = Math.min(1, (now - start) / 1000 / seconds);
+            const t = still ? 1 : Math.min(1, (now - start) / 1000 / seconds);
             setValue(Math.round(target * (1 - (1 - t) ** 3)));
             if (ticks++ % 4 === 0 && t < 1) sound.count(t);
             if (t < 1) raf = requestAnimationFrame(frame);

@@ -11,9 +11,9 @@
     "lint": "eslint ."
   },
   "dependencies": {
-    "next": "latest",
-    "react": "latest",
-    "react-dom": "latest",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "three": "^0.160.0"
   },
   "devDependencies": {
@@ -22,7 +22,7 @@
     "@types/react-dom": "^19.2.2",
     "@types/three": "^0.160.0",
     "eslint": "latest",
-    "eslint-config-next": "latest",
+    "eslint-config-next": "^16.5.3",
     "typescript": "latest",
     "vitest": "^3.2.4"
   },
