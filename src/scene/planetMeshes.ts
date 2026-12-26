@@ -1,6 +1,7 @@
 // The eight planets: textured spheres with a soft terminator, atmosphere, rings, and their orbit lines.
 
 import * as THREE from 'three';
+import { asset } from '../lib/asset';
 import { PHYSICS_SCALE } from '../lib/constants';
 import { PLANETS, PlanetDef } from '../game/planets';
 import { FALLOFF, NOISE } from './glsl';
@@ -291,7 +292,7 @@ export class PlanetMeshes {
         let done = 0;
         const load = async (view: PlanetView) => {
             try {
-                const texture = await loader.loadAsync(`/textures/${view.def.id.toLowerCase()}.jpg`);
+                const texture = await loader.loadAsync(asset(`/textures/${view.def.id.toLowerCase()}.jpg`));
                 texture.colorSpace = THREE.SRGBColorSpace;
                 texture.anisotropy = anisotropy;
                 texture.wrapS = THREE.RepeatWrapping;

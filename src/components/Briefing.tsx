@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { tr } from '../lib/i18n';
 
 interface BriefingProps {
     /** Label of the closing button */
@@ -24,9 +25,9 @@ const Briefing: React.FC<BriefingProps> = ({ action, onClose }) => {
     }, []);
 
     return (
-        <section className="briefing" role="dialog" aria-modal="true" aria-label="遊び方">
+        <section className="briefing" role="dialog" aria-modal="true" aria-label={tr('遊び方', 'How to play')}>
             <div className="briefing-box">
-                <h2>通信が途切れる前に、太陽系を抜け出そう。</h2>
+                <h2>{tr('通信が途切れる前に、太陽系を抜け出そう。', 'Leave the solar system before the signal is lost.')}</h2>
                 <ol className="briefing-steps">
                     <li>
                         <svg viewBox="0 0 200 120" aria-hidden="true">
@@ -35,8 +36,8 @@ const Briefing: React.FC<BriefingProps> = ({ action, onClose }) => {
                             {[[44, 95], [66, 85], [86, 70], [101, 53]].map(([x, y]) => <circle key={x} className="orb" cx={x} cy={y} r="4" />)}
                             <path className="ship" d="M10 98l12 6-12 6 3-6z" />
                         </svg>
-                        <h3>光の線が、これから進む道</h3>
-                        <p>{touch ? '◀ ▶ で曲げる。' : '← → で曲げる。'}途中の光の粒は、燃料とコンボになる。</p>
+                        <h3>{tr('光の線が、これから進む道', 'The line of light is your course')}</h3>
+                        <p>{touch ? tr('◀ ▶ で曲げる。', 'Bend it with ◀ ▶. ') : tr('← → で曲げる。', 'Bend it with ← →. ')}{tr('途中の光の粒は、燃料とコンボになる。', 'The sparks along it give you fuel and build your combo.')}</p>
                     </li>
                     <li>
                         <svg viewBox="0 0 200 120" aria-hidden="true">
@@ -46,8 +47,8 @@ const Briefing: React.FC<BriefingProps> = ({ action, onClose }) => {
                             <circle className="planet" cx="104" cy="60" r="15" />
                             <path className="course hot" d="M10 88C50 96 74 90 82 66C90 34 128 30 188 58" />
                         </svg>
-                        <h3>惑星をかすめて加速する</h3>
-                        <p>輪の内側を通るほど速くなる。いちばん内側なら PERFECT。</p>
+                        <h3>{tr('惑星をかすめて加速する', 'Skim a planet to speed up')}</h3>
+                        <p>{tr('輪の内側を通るほど速くなる。いちばん内側なら PERFECT。', 'The closer to the planet, the bigger the boost. The innermost ring is PERFECT.')}</p>
                     </li>
                     <li>
                         <svg viewBox="0 0 200 120" aria-hidden="true">
@@ -57,21 +58,21 @@ const Briefing: React.FC<BriefingProps> = ({ action, onClose }) => {
                             <circle className="planet small" cx="98" cy="50" r="6" />
                             <circle className="planet small" cx="134" cy="56" r="5" />
                         </svg>
-                        <h3>36 AU の境界を越えればゴール</h3>
-                        <p>通信の残り時間は、初めての惑星を訪れるたびに増える。</p>
+                        <h3>{tr('36 AU の境界を越えればゴール', 'Cross the edge at 36 AU to win')}</h3>
+                        <p>{tr('通信の残り時間は、初めての惑星を訪れるたびに増える。', 'Each planet you reach for the first time adds signal time.')}</p>
                     </li>
                 </ol>
                 {touch ? (
-                    <p className="briefing-keys">ボタン操作: ◀ ▶ 旋回、BOOST 加速、▼ 減速</p>
+                    <p className="briefing-keys">{tr('ボタン操作: ◀ ▶ 旋回、BOOST 加速、▼ 減速', 'Buttons: ◀ ▶ turn, BOOST speed up, ▼ slow down')}</p>
                 ) : (
                     <dl className="keys">
-                        <div><dt><kbd>←</kbd><kbd>→</kbd></dt><dd>旋回</dd></div>
-                        <div><dt><kbd>↑</kbd><kbd>↓</kbd></dt><dd>加速・減速</dd></div>
-                        <div><dt><kbd>Shift</kbd></dt><dd>ブースト</dd></div>
-                        <div><dt><kbd>C</kbd></dt><dd>視点</dd></div>
-                        <div><dt><kbd>T</kbd></dt><dd>目標の切替</dd></div>
-                        <div><dt><kbd>Space</kbd></dt><dd>一時停止</dd></div>
-                        <div><dt><kbd>R</kbd></dt><dd>やり直し</dd></div>
+                        <div><dt><kbd>←</kbd><kbd>→</kbd></dt><dd>{tr('旋回', 'Turn')}</dd></div>
+                        <div><dt><kbd>↑</kbd><kbd>↓</kbd></dt><dd>{tr('加速・減速', 'Speed up, slow down')}</dd></div>
+                        <div><dt><kbd>Shift</kbd></dt><dd>{tr('ブースト', 'Boost')}</dd></div>
+                        <div><dt><kbd>C</kbd></dt><dd>{tr('視点', 'Camera')}</dd></div>
+                        <div><dt><kbd>T</kbd></dt><dd>{tr('目標の切替', 'Next target')}</dd></div>
+                        <div><dt><kbd>Space</kbd></dt><dd>{tr('一時停止', 'Pause')}</dd></div>
+                        <div><dt><kbd>R</kbd></dt><dd>{tr('やり直し', 'Restart')}</dd></div>
                     </dl>
                 )}
                 <button ref={buttonRef} className="button primary" onClick={onClose}><strong>{action}</strong></button>

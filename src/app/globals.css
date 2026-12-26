@@ -1,25 +1,25 @@
 /* Fonts are hosted locally for Safari compatibility */
 @font-face {
     font-family: 'Space Mono';
-    src: url('/fonts/SpaceMono-Regular.ttf') format('truetype');
+    src: url('./fonts/SpaceMono-Regular.ttf') format('truetype');
     font-weight: 400;
     font-display: swap;
 }
 @font-face {
     font-family: 'Space Mono';
-    src: url('/fonts/SpaceMono-Bold.ttf') format('truetype');
+    src: url('./fonts/SpaceMono-Bold.ttf') format('truetype');
     font-weight: 700;
     font-display: swap;
 }
 @font-face {
     font-family: 'IBM Plex Sans JP';
-    src: url('/fonts/IBMPlexSansJP-Regular.ttf') format('truetype');
+    src: url('./fonts/IBMPlexSansJP-Regular.ttf') format('truetype');
     font-weight: 400;
     font-display: swap;
 }
 @font-face {
     font-family: 'IBM Plex Sans JP';
-    src: url('/fonts/IBMPlexSansJP-Bold.ttf') format('truetype');
+    src: url('./fonts/IBMPlexSansJP-Bold.ttf') format('truetype');
     font-weight: 700;
     font-display: swap;
 }
@@ -323,6 +323,11 @@ svg {
     justify-content: flex-end;
     gap: 34px;
     padding: var(--top) var(--right) var(--bottom) max(var(--left), 5vw);
+}
+
+/* The language is known only once the page runs; do not flash the wrong one before that */
+.untranslated .title > :not(.title-orbits) {
+    opacity: 0;
 }
 
 .title-orbits {

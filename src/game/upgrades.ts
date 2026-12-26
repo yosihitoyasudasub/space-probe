@@ -1,5 +1,6 @@
 // Hangar upgrades. Categories follow REWARD_SYSTEM_DESIGN.md (4-A performance upgrades, 1-C navigation).
 
+import { Text, tr } from '../lib/i18n';
 import { ENGINE, HULL, ITEMS } from './tuning';
 
 export type UpgradeId = 'engine' | 'tank' | 'handling' | 'hull' | 'gyro' | 'assist' | 'magnet';
@@ -8,8 +9,8 @@ export type UpgradeLevels = Record<UpgradeId, number>;
 
 export interface UpgradeDef {
     id: UpgradeId;
-    name: string;
-    description: string;
+    name: Text;
+    description: Text;
     /** costs[i] buys level i + 1 */
     costs: readonly number[];
     /** Short text for the value at a level */
@@ -53,39 +54,39 @@ const at = (id: UpgradeId, level: number): ShipStats => getShipStats({ ...NO_UPG
 
 export const UPGRADES: readonly UpgradeDef[] = [
     {
-        id: 'engine', name: 'イオンエンジン', description: '加速とブーストが強くなる',
+        id: 'engine', name: ['イオンエンジン', 'Ion engine'], description: ['加速とブーストが強くなる', 'Stronger thrust and boost'],
         costs: [200, 450, 800, 1300, 2000],
-        value: (l) => `推力 ${Math.round((at('engine', l).thrust / ENGINE.thrust) * 100)}%`,
+        value: (l) => `${tr('推力', 'Thrust')} ${Math.round((at('engine', l).thrust / ENGINE.thrust) * 100)}%`,
     },
     {
-        id: 'tank', name: '拡張タンク', description: '積める燃料が増える',
+        id: 'tank', name: ['拡張タンク', 'Bigger tank'], description: ['積める燃料が増える', 'Carries more fuel'],
         costs: [200, 450, 800, 1300, 2000],
-        value: (l) => `容量 ${Math.round(at('tank', l).fuelMax)}%`,
+        value: (l) => `${tr('容量', 'Capacity')} ${Math.round(at('tank', l).fuelMax)}%`,
     },
     {
-        id: 'handling', name: '姿勢制御', description: '左右に曲がりやすくなる',
+        id: 'handling', name: ['姿勢制御', 'Attitude control'], description: ['左右に曲がりやすくなる', 'Turns more sharply'],
         costs: [150, 350, 650, 1100, 1700],
-        value: (l) => `旋回 ${Math.round((at('handling', l).turnRate / ENGINE.turnRate) * 100)}%`,
+        value: (l) => `${tr('旋回', 'Turning')} ${Math.round((at('handling', l).turnRate / ENGINE.turnRate) * 100)}%`,
     },
     {
-        id: 'assist', name: '重力アンプ', description: 'スイングバイの加速が伸びる',
+        id: 'assist', name: ['重力アンプ', 'Gravity amp'], description: ['スイングバイの加速が伸びる', 'More speed from slingshots'],
         costs: [250, 500, 900, 1500, 2300],
-        value: (l) => `増幅 ${Math.round(at('assist', l).assist * 100)}%`,
+        value: (l) => `${tr('増幅', 'Gain')} ${Math.round(at('assist', l).assist * 100)}%`,
     },
     {
-        id: 'hull', name: 'シールド', description: '衝突に耐えられる回数が増える',
+        id: 'hull', name: ['シールド', 'Shield'], description: ['衝突に耐えられる回数が増える', 'Survives more collisions'],
         costs: [400, 1000, 2200],
-        value: (l) => `${at('hull', l).shield}回まで`,
+        value: (l) => tr(`${at('hull', l).shield}回まで`, `${at('hull', l).shield} hits`),
     },
     {
-        id: 'gyro', name: '高精度ジャイロ', description: '予測軌道をより先まで表示する',
+        id: 'gyro', name: ['高精度ジャイロ', 'Precision gyro'], description: ['予測軌道をより先まで表示する', 'Shows your course further ahead'],
         costs: [200, 600, 1400],
-        value: (l) => `${at('gyro', l).predictSeconds}秒先`,
+        value: (l) => tr(`${at('gyro', l).predictSeconds}秒先`, `${at('gyro', l).predictSeconds} s ahead`),
     },
     {
-        id: 'magnet', name: 'トラクター', description: 'エネルギーを遠くから引き寄せる',
+        id: 'magnet', name: ['トラクター', 'Tractor beam'], description: ['エネルギーを遠くから引き寄せる', 'Pulls in energy from further away'],
         costs: [200, 600, 1400],
-        value: (l) => `範囲 ${Math.round((at('magnet', l).magnet / ITEMS.collectRadius) * 10) / 10}倍`,
+        value: (l) => `${tr('範囲', 'Range')} ${Math.round((at('magnet', l).magnet / ITEMS.collectRadius) * 10) / 10}${tr('倍', '×')}`,
     },
 ];
 

@@ -3,7 +3,7 @@
 
 import { music, sound } from '../audio';
 import { newlyCompleted } from '../data/missions';
-import { PLANETS } from '../game/planets';
+import { PLANETS, planetName } from '../game/planets';
 import { GHOST_INTERVAL, Ghost, Settings, loadGhost, saveGhost } from '../game/progress';
 import { Radio, RadioLine } from '../game/radio';
 import { RANKS, creditsFor, rankFor } from '../game/scoring';
@@ -12,6 +12,7 @@ import { COMBO, SIGNAL } from '../game/tuning';
 import { getShipStats } from '../game/upgrades';
 import { FIXED_DT } from '../lib/constants';
 import { ClosestApproach, DEFAULT_PHYSICS, Prediction, SolarSystem } from '../lib/ephemeris';
+import { onLanguageChange, tr } from '../lib/i18n';
 import { clamp, damp } from '../lib/rng';
 import { CAMERA_VIEWS } from '../scene/cameraRig';
 import type { Forecast } from '../scene/guide';
@@ -97,6 +98,7 @@ export class GameEngine {
     private cut: { ratio: number; average: number } | null = null;
     private model: string;
     private readonly unsubscribe: () => void;
+    private readonly unsubscribeLanguage: () => void;
 
     constructor(canvas: HTMLCanvasElement, overlay: HTMLElement) {
         const quality = detectQuality();
@@ -110,6 +112,7 @@ export class GameEngine {
         this.model = settings.model;
         this.applySettings(settings);
         this.unsubscribe = profile.subscribe(() => this.applySettings(profile.get().settings));
+        this.unsubscribeLanguage = onLanguageChange(() => this.markers.translate());
         this.ghost = loadGhost();
         window.addEventListener('resize', this.resize);
         document.addEventListener('visibilitychange', this.visibility);
@@ -410,7 +413,7 @@ export class GameEngine {
             case 'launch':
                 sound.countdown(true);
                 sound.ignition();
-                this.banner('IGNITION', '太陽圏の外を目指せ', '', 'ion', false);
+                this.banner('IGNITION', tr('太陽圏の外を目指せ', 'Out of the heliosphere'), '', 'ion', false);
                 break;
             case 'orb':
                 sound.orb(event.chain, event.gold);
@@ -423,8 +426,8 @@ export class GameEngine {
             case 'discovery': {
                 const planet = PLANETS[event.body - 1];
                 sound.discovery();
-                const extras = [`通信 +${Math.round(event.signal)}秒`, ...(event.shield ? ['シールド回復'] : [])];
-                this.banner(planet.id.toUpperCase(), `${planet.nameJa}に到達  ${extras.join('  ')}`, points(event.points), 'ivory', false);
+                const extras = [tr(`通信 +${Math.round(event.signal)}秒`, `Signal +${Math.round(event.signal)} s`), ...(event.shield ? [tr('シールド回復', 'Shield restored')] : [])];
+                this.banner(planet.id.toUpperCase(), [tr(`${planet.nameJa}に到達`, `Reached ${planet.id}`), ...extras].join('\u2003'), points(event.points), 'ivory', false);
                 break;
             }
             case 'periapsis':
@@ -439,27 +442,31 @@ export class GameEngine {
                 music.setDuck(1);
                 sound.slingshot(event.rating, this.slingshotStreak);
                 this.slingshotStreak++;
+                const planet = PLANETS[event.body - 1];
                 const gain = event.gain >= 0.05 ? `+${event.gain.toFixed(1)} km/s` : `${event.gain.toFixed(1)} km/s`;
                 const tone = event.rating === 'perfect' ? 'perfect' : event.rating === 'great' ? 'gold' : 'ion';
                 this.banner(
-                    event.rating.toUpperCase(), `${PLANETS[event.body - 1].nameJa}スイングバイ  ${gain}  旋回${Math.round(event.turn)}°`,
+                    event.rating.toUpperCase(),
+                    `${tr(`${planet.nameJa}スイングバイ`, `${planet.id} slingshot`)}\u2003${gain}\u2003${tr('旋回', 'turned ')}${Math.round(event.turn)}°`,
                     sim.mode === 'tour' ? points(event.points) : '', tone, event.rating !== 'good',
                 );
                 break;
             }
-            case 'lap':
+            case 'lap': {
+                const planet = PLANETS[event.body - 1];
                 sound.lap();
-                this.banner('ORBIT', `${PLANETS[event.body - 1].nameJa}を${event.laps}周`, sim.mode === 'tour' ? points(event.points) : '', 'ion', false);
+                this.banner('ORBIT', tr(`${planet.nameJa}を${event.laps}周`, `Laps around ${planet.id}: ${event.laps}`), sim.mode === 'tour' ? points(event.points) : '', 'ion', false);
                 break;
+            }
             case 'sunDive':
                 sound.sunDive();
-                this.banner('SUN DIVE', `太陽まで${event.closest.toFixed(2)} AU  燃料全回復`, points(event.points), 'perfect', true);
+                this.banner('SUN DIVE', `${tr(`太陽まで${event.closest.toFixed(2)} AU`, `${event.closest.toFixed(2)} AU from the Sun`)}\u2003${tr('燃料全回復', 'Fuel refilled')}`, points(event.points), 'perfect', true);
                 break;
             case 'hit':
                 sound.hit();
                 this.slingshotStreak = 0;
                 navigator.vibrate?.(70);
-                if (event.shield > 0) markers.popup(`シールド残り${event.shield}`, 'flare', stage);
+                if (event.shield > 0) markers.popup(tr(`シールド残り${event.shield}`, `Shield: ${event.shield}`), 'flare', stage);
                 break;
             case 'bounce':
                 if (sim.mode === 'free') sound.hit();
@@ -471,22 +478,22 @@ export class GameEngine {
             case 'nearMiss':
                 // `side` is +1 when the rock passed on the left
                 sound.nearMiss(-event.side);
-                markers.popup(`ニアミス ${points(event.points)}`, 'ion', stage, -event.side);
+                markers.popup(`${tr('ニアミス', 'Near miss')} ${points(event.points)}`, 'ion', stage, -event.side);
                 break;
             case 'comet':
                 sound.comet();
-                this.banner('COMET', '尾の金色を追え', '', 'gold', false);
+                this.banner('COMET', tr('尾の金色を追え', 'Follow the gold in its tail'), '', 'gold', false);
                 break;
             case 'comboUp':
                 sound.comboUp(event.multiplier);
-                markers.popup(`コンボ ×${event.multiplier}`, 'gold', stage);
+                markers.popup(`${tr('コンボ', 'Combo')} ×${event.multiplier}`, 'gold', stage);
                 break;
             case 'comboDrop':
                 sound.comboDrop();
                 break;
             case 'speedMark':
                 sound.speedMark();
-                if (!sim.countdown) markers.popup(`${event.kmh} km/s 突破`, 'ivory', stage);
+                if (!sim.countdown) markers.popup(tr(`${event.kmh} km/s 突破`, `${event.kmh} km/s!`), 'ivory', stage);
                 break;
             case 'lowFuel':
             case 'emptyFuel':
@@ -520,12 +527,12 @@ export class GameEngine {
             case 'signal':
                 music.setDuck(0.2);
                 sound.lostSignal();
-                this.banner('SIGNAL LOST', '通信が途絶えた', '', 'flare', true);
+                this.banner('SIGNAL LOST', tr('通信が途絶えた', 'Contact with the probe is gone'), '', 'flare', true);
                 break;
             case 'interstellar':
                 this.slow(0.4, 1.4);
                 sound.finale();
-                this.banner('INTERSTELLAR', '太陽圏を抜けた。ここから先は星の海', '', 'perfect', true);
+                this.banner('INTERSTELLAR', tr('太陽圏を抜けた。ここから先は星の海', 'You left the heliosphere. Ahead, only stars'), '', 'perfect', true);
                 break;
         }
         this.publish();
@@ -555,7 +562,7 @@ export class GameEngine {
         });
         this.missionsDone.push(...done);
         sound.mission();
-        const toasts: Toast[] = done.map((m) => ({ key: this.key++, title: m.title, reward: m.reward }));
+        const toasts: Toast[] = done.map((m) => ({ key: this.key++, title: tr(...m.title), reward: m.reward }));
         flightHud.set({ toasts: [...flightHud.get().toasts, ...toasts].slice(-3) });
         setTimeout(() => {
             flightHud.set({ toasts: flightHud.get().toasts.filter((t) => !toasts.includes(t)) });
@@ -583,7 +590,7 @@ export class GameEngine {
         const fastest = stats.finished && (records.fastest === null || stats.time < records.fastest);
         const result: RunResult = {
             key: this.key++, mode: sim.mode, reason, stats, track: sim.track,
-            rank: rank.rank, rankTitle: rank.title,
+            rank: rank.rank, rankTitle: tr(...rank.title),
             nextRank: above ? { rank: above.rank, missing: above.from - stats.score } : null,
             credits: payout, missions: this.missionsDone, previousBest: records.score,
             records: {
@@ -646,7 +653,7 @@ export class GameEngine {
             multiplier: combo.multiplier,
             chain: Math.round(combo.progress * 50) / 50,
             chainTime: Math.round(clamp(combo.timer / COMBO.window, 0, 1) * 25) / 25,
-            target: target > 0 ? PLANETS[target - 1].nameJa : '太陽圏の境界',
+            target: target > 0 ? planetName(PLANETS[target - 1]) : tr('太陽圏の境界', 'Heliopause'),
             passing: target !== sim.targetBody,
             targetDistance: Math.round(away * 100) / 100,
             eta: eta === null ? null : Math.ceil(eta),
@@ -724,6 +731,7 @@ export class GameEngine {
         cancelAnimationFrame(this.raf);
         this.raf = 0;
         this.unsubscribe();
+        this.unsubscribeLanguage();
         window.removeEventListener('resize', this.resize);
         document.removeEventListener('visibilitychange', this.visibility);
         this.input.dispose();

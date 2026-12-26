@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { unlockAudio } from '../audio';
 import type { GameEngine } from '../engine/engine';
 import type { ControlKey } from '../engine/input';
+import { tr } from '../lib/i18n';
 
 interface HoldButtonProps {
     engine: GameEngine | null;
@@ -57,21 +58,21 @@ const TouchControls: React.FC<{ engine: GameEngine | null }> = ({ engine }) => {
     return (
         <div className="touch" ref={rootRef}>
             <div className="touch-steer">
-                <HoldButton engine={engine} control="left" label="左へ旋回" className="steer">
+                <HoldButton engine={engine} control="left" label={tr('左へ旋回', 'Turn left')} className="steer">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-8 7 8 7" /></svg>
                 </HoldButton>
-                <HoldButton engine={engine} control="right" label="右へ旋回" className="steer">
+                <HoldButton engine={engine} control="right" label={tr('右へ旋回', 'Turn right')} className="steer">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l8 7-8 7" /></svg>
                 </HoldButton>
             </div>
             <div className="touch-power">
-                <HoldButton engine={engine} control="down" label="減速" className="brake">
+                <HoldButton engine={engine} control="down" label={tr('減速', 'Slow down')} className="brake">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7" /></svg>
                 </HoldButton>
-                <HoldButton engine={engine} control="up" label="加速" className="thrust">
+                <HoldButton engine={engine} control="up" label={tr('加速', 'Speed up')} className="thrust">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7" /></svg>
                 </HoldButton>
-                <HoldButton engine={engine} control="boost" label="ブースト" className="boost">BOOST</HoldButton>
+                <HoldButton engine={engine} control="boost" label={tr('ブースト', 'Boost')} className="boost">BOOST</HoldButton>
             </div>
         </div>
     );

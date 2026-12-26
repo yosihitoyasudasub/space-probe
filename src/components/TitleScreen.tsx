@@ -1,12 +1,13 @@
 import React, { useEffect, useRef } from 'react';
 import { ALL_MISSIONS } from '../data/missions';
 import { Autopilot } from '../engine/autopilot';
-import { profile } from '../engine/profile';
+import { changeSettings, profile } from '../engine/profile';
 import { PLANETS } from '../game/planets';
 import { GameMode, GameSim } from '../game/sim';
 import { getShipStats, NO_UPGRADES } from '../game/upgrades';
 import { FIXED_DT } from '../lib/constants';
 import { SolarSystem } from '../lib/ephemeris';
+import { tr, useLanguage } from '../lib/i18n';
 import { drawOrbits, drawTrack, squeezed } from '../lib/orbitArt';
 import { useStore } from '../lib/store';
 import type { PanelName } from './Game';
@@ -158,6 +159,8 @@ interface TitleScreenProps {
 }
 
 const TitleScreen: React.FC<TitleScreenProps> = ({ onPlay, onPanel, active }) => {
+    const { language } = useLanguage();
+    const other = language === 'ja' ? 'en' : 'ja';
     const credits = useStore(profile, (s) => s.credits);
     const records = useStore(profile, (s) => s.records);
     const missions = useStore(profile, (s) => s.missions.length);
@@ -169,34 +172,35 @@ const TitleScreen: React.FC<TitleScreenProps> = ({ onPlay, onPanel, active }) =>
     }, []);
 
     return (
-        <section className="title" aria-label="タイトル画面">
+        <section className="title" aria-label={tr('タイトル画面', 'Title screen')}>
             <LiveOrbits running={active} />
             <div className="title-text">
                 <h1>ORBITAL<br />LINES</h1>
-                <p className="title-lead">惑星の重力で加速し、太陽系の外へ。</p>
-                <nav className="title-menu" aria-label="メニュー">
+                <p className="title-lead">{tr('惑星の重力で加速し、太陽系の外へ。', 'Ride the planets out of the solar system.')}</p>
+                <nav className="title-menu" aria-label={tr('メニュー', 'Menu')}>
                     <button ref={startRef} className="button primary" onClick={() => onPlay('tour')}>
-                        <strong>グランドツアー</strong>
-                        <span>星間空間を目指す</span>
+                        <strong>{tr('グランドツアー', 'Grand Tour')}</strong>
+                        <span>{tr('星間空間を目指す', 'Reach interstellar space')}</span>
                     </button>
                     <button className="button" onClick={() => onPlay('free')}>
-                        <strong>自由飛行</strong>
-                        <span>燃料も時間も無制限</span>
+                        <strong>{tr('自由飛行', 'Free flight')}</strong>
+                        <span>{tr('燃料も時間も無制限', 'No limits on fuel or time')}</span>
                     </button>
                     <div className="title-links">
-                        <button onClick={() => onPanel('hangar')}>ハンガー</button>
-                        <button onClick={() => onPanel('missions')}>ミッション</button>
-                        <button onClick={() => onPanel('howto')}>遊び方</button>
-                        <button onClick={() => onPanel('settings')}>設定</button>
-                        <button onClick={() => onPanel('about')}>クレジット表記</button>
+                        <button onClick={() => onPanel('hangar')}>{tr('ハンガー', 'Hangar')}</button>
+                        <button onClick={() => onPanel('missions')}>{tr('ミッション', 'Missions')}</button>
+                        <button onClick={() => onPanel('howto')}>{tr('遊び方', 'How to play')}</button>
+                        <button onClick={() => onPanel('settings')}>{tr('設定', 'Settings')}</button>
+                        <button onClick={() => onPanel('about')}>{tr('クレジット表記', 'Credits')}</button>
+                        <button lang={other} onClick={() => changeSettings({ language: other })}>{other === 'en' ? 'English' : '日本語'}</button>
                     </div>
                 </nav>
             </div>
             <dl className="title-records">
-                <div><dt>自己ベスト</dt><dd>{records.score.toLocaleString('en-US')}</dd></div>
-                <div><dt>最速脱出</dt><dd>{records.fastest === null ? '—' : `${records.fastest.toFixed(1)}秒`}</dd></div>
-                <div><dt>ミッション</dt><dd>{missions}/{ALL_MISSIONS.length}</dd></div>
-                <div><dt>所持金</dt><dd>{credits.toLocaleString('en-US')} CR</dd></div>
+                <div><dt>{tr('自己ベスト', 'Personal best')}</dt><dd>{records.score.toLocaleString('en-US')}</dd></div>
+                <div><dt>{tr('最速脱出', 'Fastest escape')}</dt><dd>{records.fastest === null ? '—' : `${records.fastest.toFixed(1)}${tr('秒', ' s')}`}</dd></div>
+                <div><dt>{tr('ミッション', 'Missions')}</dt><dd>{missions}/{ALL_MISSIONS.length}</dd></div>
+                <div><dt>{tr('所持金', 'Balance')}</dt><dd>{credits.toLocaleString('en-US')} CR</dd></div>
             </dl>
         </section>
     );

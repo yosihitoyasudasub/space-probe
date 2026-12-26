@@ -1,6 +1,7 @@
 // Turns a flight into a line drawing: the title screen's live demo and the poster on the result screen.
 
 import { HELIOPAUSE_AU, PHYSICS_SCALE } from './constants';
+import { tr } from './i18n';
 import { PLANETS } from '../game/planets';
 import type { RunStats } from '../game/sim';
 
@@ -165,7 +166,10 @@ export async function createPoster(track: readonly number[], text: PosterText): 
     ctx.fillStyle = `rgba(${IVORY}, 0.75)`;
     const { stats } = text;
     ctx.fillText(
-        `最高 ${stats.topSpeed.toFixed(0)} km/s   到達 ${stats.maxDistance.toFixed(1)} AU   スイングバイ ${stats.slingshots}回`,
+        tr(
+            `最高 ${stats.topSpeed.toFixed(0)} km/s   到達 ${stats.maxDistance.toFixed(1)} AU   スイングバイ ${stats.slingshots}回`,
+            `Top ${stats.topSpeed.toFixed(0)} km/s   Reached ${stats.maxDistance.toFixed(1)} AU   Slingshots ${stats.slingshots}`,
+        ),
         56 + rankWidth + 46, 1252,
     );
     return canvas;

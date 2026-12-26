@@ -1,7 +1,7 @@
 """Renders the hangar pictures of the probes: one <name>.webp next to every GLB that is passed in.
 
     blender -b --factory-startup -P tools/blender/render_thumbnails.py -- \
-        public/models/pathfinder.glb=180 public/models/space_fighter.glb=180 public/models/lego_885_-_space_scooter.glb=180
+        public/models/pathfinder.glb=180 public/models/space_fighter.glb=180
 
 The number after "=" turns the model around its vertical axis (degrees) until the tail faces the camera,
 because that is the side the player looks at.

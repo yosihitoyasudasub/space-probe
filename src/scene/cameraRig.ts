@@ -4,15 +4,16 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { CAMERA } from '../lib/constants';
+import type { Text } from '../lib/i18n';
 import { clamp, damp, lerp } from '../lib/rng';
 
 export type CameraView = 'free' | 'top' | 'probe' | 'cockpit';
 
-export const CAMERA_VIEWS: readonly { id: CameraView; label: string }[] = [
-    { id: 'probe', label: '追跡' },
-    { id: 'cockpit', label: '船内' },
-    { id: 'top', label: '俯瞰' },
-    { id: 'free', label: '自由' },
+export const CAMERA_VIEWS: readonly { id: CameraView; label: Text }[] = [
+    { id: 'probe', label: ['追跡', 'Chase'] },
+    { id: 'cockpit', label: ['船内', 'Cockpit'] },
+    { id: 'top', label: ['俯瞰', 'Top'] },
+    { id: 'free', label: ['自由', 'Free'] },
 ];
 
 export interface CameraSubject {

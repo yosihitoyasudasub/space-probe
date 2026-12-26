@@ -83,16 +83,20 @@ components (React) ← flightHud ← engine → scene (three.js)
 
 `localStorage` の `orbital-lines/progress` と `orbital-lines/ghost` に保存する。読み込むときに全項目を検査し、壊れた値は初期値に戻す。
 
+### 言語と配布
+
+- 画面の文言は日本語と英語。`tr('日本語', 'English')` の形で両方を並べて書く(`src/lib/i18n.ts`)。言語はブラウザに合わせ、設定とタイトル画面で変えられる。
+- itch.io向けのZIPは `npm run build:itch` で作る。サブフォルダから配信されるため、`public/` のファイルは `asset()`(`src/lib/asset.ts`)を通して相対パスで読む。
+
 ### テスト
 
-`npx vitest run` で25件。物理計算(5)、飛行(8)、得点・保存・ミッション(12)。画面と音の自動テストはない。
+`npx vitest run` で28件。物理計算(5)、飛行(8)、得点・保存・ミッション(12)、言語(3)。画面と音の自動テストはない。
 
 ### 未確認と制約
 
 - iPhoneとiPadの実機では確認していない。
 - 音の仕上がりは、耳で確認していない。
 - エンジン音(MATTIX、CC BY)は作者の表記が必要。音源の一覧は `SOUND_EFFECTS_SETUP.md` にある。
-- 機体「LEGO 885 - Space Scooter」はCC BY-NC 4.0で、営利目的には使えない。
 
 ---
 
@@ -1607,7 +1611,6 @@ const currentRotation = probe.quaternion.clone();
 | space_ship | Space Ship | space_ship.glb |
 | space_ship_2 | Space Ship 2 | space_ship_2.glb |
 | space_fighter_3 | Space Fighter 3 | space_fighter_3.glb |
-| lego_scooter | LEGO Space Scooter | lego_885_-_space_scooter.glb |
 | sputnik | Retro Sputnik | space_retro_sputnik.glb |
 | unipersonal | Unipersonal Vessel | unipersonal_space_vessel.glb |
 | yamato_2205 | Yamato 2205 | space_battleship_yamato_2205.glb |

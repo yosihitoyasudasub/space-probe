@@ -2,10 +2,11 @@
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { asset } from '../lib/asset';
 import { damp } from '../lib/rng';
 import { FALLOFF, NOISE } from './glsl';
 
-export type ShipModelId = 'pathfinder' | 'space_fighter' | 'lego_scooter';
+export type ShipModelId = 'pathfinder' | 'space_fighter';
 
 export interface ShipModel {
     id: ShipModelId;
@@ -25,7 +26,6 @@ const SHIP_LENGTH = 6;
 export const SHIP_MODELS: readonly ShipModel[] = [
     { id: 'pathfinder', label: 'PATHFINDER', path: '/models/pathfinder.glb', flip: false, glow: 2.2, credit: null },
     { id: 'space_fighter', label: 'Space Fighter', path: '/models/space_fighter.glb', flip: false, glow: 3, credit: 'Comrade1280 / CC BY 4.0' },
-    { id: 'lego_scooter', label: 'Space Scooter', path: '/models/lego_885_-_space_scooter.glb', flip: false, glow: 3, credit: 'HansWurschd / CC BY-NC 4.0' },
 ];
 
 /** Used while a model loads and when it cannot be loaded. */
@@ -234,7 +234,7 @@ export class ShipView {
         const model = SHIP_MODELS.find((m) => m.id === id) ?? SHIP_MODELS[0];
         this.loading = model.id;
         try {
-            const gltf = await new GLTFLoader().loadAsync(model.path, (e) => {
+            const gltf = await new GLTFLoader().loadAsync(asset(model.path), (e) => {
                 if (e.total > 0) onProgress?.(e.loaded / e.total);
             });
             if (this.loading !== model.id) return;

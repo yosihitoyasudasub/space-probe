@@ -1,5 +1,7 @@
 // Background music, streamed from public/audio/bgm.
 
+import { asset } from '../lib/asset';
+
 export interface MusicTrack {
     name: string;
     path: string;
@@ -48,7 +50,7 @@ export class Music {
         if (this.audio) this.audio.loop = !all;
         if (path !== this.track) {
             this.track = path;
-            if (this.audio) this.audio.src = path;
+            if (this.audio) this.audio.src = asset(path);
         }
         this.sync();
     }
@@ -56,7 +58,7 @@ export class Music {
     private readonly next = (): void => {
         const i = MUSIC_TRACKS.findIndex((t) => t.path === this.track);
         this.track = MUSIC_TRACKS[(i + 1) % MUSIC_TRACKS.length].path;
-        if (this.audio) this.audio.src = this.track;
+        if (this.audio) this.audio.src = asset(this.track);
         this.sync();
     };
 
@@ -72,7 +74,7 @@ export class Music {
         if (this.enabled) {
             if (!this.audio) {
                 // Created on first use only: an <audio> element at page load upsets mobile Safari
-                this.audio = new Audio(this.track);
+                this.audio = new Audio(asset(this.track));
                 this.audio.loop = !this.all;
                 this.audio.addEventListener('ended', this.next);
                 this.audio.volume = 0;

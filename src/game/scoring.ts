@@ -1,5 +1,6 @@
 // Combo chain, slingshot ratings and the final rank.
 
+import type { Text } from '../lib/i18n';
 import { COMBO, SLINGSHOT, SUN_DIVE } from './tuning';
 
 export type Rating = 'good' | 'great' | 'perfect';
@@ -69,13 +70,13 @@ export class Combo {
 
 export type Rank = 'D' | 'C' | 'B' | 'A' | 'S' | 'SS';
 
-export const RANKS: readonly { rank: Rank; from: number; title: string }[] = [
-    { rank: 'SS', from: 260000, title: '伝説の航海士' },
-    { rank: 'S', from: 160000, title: '星間航海士' },
-    { rank: 'A', from: 90000, title: '外惑星パイロット' },
-    { rank: 'B', from: 45000, title: '重力の乗り手' },
-    { rank: 'C', from: 15000, title: '新米航法士' },
-    { rank: 'D', from: 0, title: '見習い' },
+export const RANKS: readonly { rank: Rank; from: number; title: Text }[] = [
+    { rank: 'SS', from: 260000, title: ['伝説の航海士', 'Legendary Voyager'] },
+    { rank: 'S', from: 160000, title: ['星間航海士', 'Interstellar Voyager'] },
+    { rank: 'A', from: 90000, title: ['外惑星パイロット', 'Outer Planets Pilot'] },
+    { rank: 'B', from: 45000, title: ['重力の乗り手', 'Gravity Rider'] },
+    { rank: 'C', from: 15000, title: ['新米航法士', 'Junior Navigator'] },
+    { rank: 'D', from: 0, title: ['見習い', 'Trainee'] },
 ];
 
 export function rankFor(score: number): (typeof RANKS)[number] {

@@ -2,6 +2,7 @@
 
 import { Progress, Settings, buyUpgrade, loadProgress, newProgress, saveProgress } from '../game/progress';
 import type { UpgradeId } from '../game/upgrades';
+import { setLanguage } from '../lib/i18n';
 import { createStore } from '../lib/store';
 
 export const profile = createStore<Progress>(newProgress());
@@ -13,6 +14,9 @@ export function openProfile(): void {
     if (loaded) return;
     loaded = true;
     profile.set(loadProgress());
+    const translate = () => setLanguage(profile.get().settings.language);
+    translate();
+    profile.subscribe(translate);
     profile.subscribe(() => saveProgress(profile.get()));
 }
 

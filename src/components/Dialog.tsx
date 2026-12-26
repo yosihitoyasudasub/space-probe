@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { tr } from '../lib/i18n';
 
 interface DialogProps {
     title: string;
@@ -38,7 +39,7 @@ const Dialog: React.FC<DialogProps> = ({ title, aside, onClose, children, classN
                 <header className="dialog-head">
                     <h2>{title}</h2>
                     {aside}
-                    <button className="icon-button" onClick={onClose} aria-label="閉じる">
+                    <button className="icon-button" onClick={onClose} aria-label={tr('閉じる', 'Close')}>
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" /></svg>
                     </button>
                 </header>

@@ -4,7 +4,8 @@
 import * as THREE from 'three';
 import { PHYSICS_SCALE } from '../lib/constants';
 import { SUN } from '../lib/ephemeris';
-import { PLANETS } from '../game/planets';
+import { PLANETS, planetName } from '../game/planets';
+import { tr } from '../lib/i18n';
 import type { FrameInfo, Stage } from '../scene/stage';
 
 const POPUPS = 14;
@@ -44,6 +45,8 @@ const RESERVED_REFRESH_MS = 250;
 export class Markers {
     private readonly root: HTMLDivElement;
     private readonly planets: Label[];
+    /** Each writes one label again in the current language */
+    private readonly names: (() => void)[] = [];
     private readonly sun: Label;
     private readonly ghost: Label;
     private readonly target: HTMLDivElement;
@@ -61,18 +64,19 @@ export class Markers {
     constructor(container: HTMLElement) {
         this.root = element('markers', container);
         this.root.setAttribute('aria-hidden', 'true');
-        const label = (name: string, className = ''): Label => {
+        const label = (name: () => string, className = ''): Label => {
             const root = element(`marker ${className}`, this.root);
-            element('marker-name', root, name);
+            const title = element('marker-name', root, name());
+            this.names.push(() => { title.textContent = name(); });
             return { root, distance: element('marker-distance', root), text: '', visible: false };
         };
         this.planets = PLANETS.map((p) => {
-            const l = label(p.nameJa);
+            const l = label(() => planetName(p));
             l.root.style.setProperty('--tint', `#${p.color.toString(16).padStart(6, '0')}`);
             return l;
         });
-        this.sun = label('太陽', 'marker-sun');
-        this.ghost = label('自己ベスト', 'marker-ghost');
+        this.sun = label(() => tr('太陽', 'Sun'), 'marker-sun');
+        this.ghost = label(() => tr('自己ベスト', 'Your best'), 'marker-ghost');
         this.target = element('target', this.root);
         element('target-frame', this.target);
         const text = element('target-text', this.target);
@@ -80,6 +84,10 @@ export class Markers {
         this.targetInfo = element('target-info', text);
         this.arrow = element('target-arrow', this.root);
         for (let i = 0; i < POPUPS; i++) this.popups.push({ node: element('popup', this.root), until: 0 });
+    }
+
+    translate(): void {
+        this.names.forEach((write) => write());
     }
 
     /** Project a world position. @returns null when it is behind the camera */
@@ -190,13 +198,13 @@ export class Markers {
             // Aim at where the planet will be, not where it is
             if (approach && approach.body === body) p.set(sim.system.x(body, approach.step), 0, sim.system.z(body, approach.step));
             else stage.bodyPosition(sim, body, lead, p);
-            name = PLANETS[body - 1].nameJa;
-            info = approach && approach.body === body ? `${(approach.step / 60).toFixed(1)}秒後` : `${(p.distanceTo(stage.probePosition) / PHYSICS_SCALE.AU).toFixed(2)} AU`;
+            name = planetName(PLANETS[body - 1]);
+            info = approach && approach.body === body ? tr(`${(approach.step / 60).toFixed(1)}秒後`, `in ${(approach.step / 60).toFixed(1)} s`) : `${(p.distanceTo(stage.probePosition) / PHYSICS_SCALE.AU).toFixed(2)} AU`;
         } else {
             const { x, z } = stage.probePosition;
             const r = Math.hypot(x, z) || 1;
             p.set((x / r) * 3600, 0, (z / r) * 3600);
-            name = '太陽圏の境界';
+            name = tr('太陽圏の境界', 'Heliopause');
             info = `${Math.max(0, 36 - sim.stats.distanceFromSun).toFixed(1)} AU`;
         }
         const { camera } = stage.rig;

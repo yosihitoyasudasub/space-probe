@@ -86,6 +86,6 @@ export interface FlightHud {
 
 export const flightHud = createStore<FlightHud>({
     mode: 'tour', active: false, paused: false, countdown: 0, speed: 0, sunDistance: 1, fuel: 100, signal: 60, shield: 3,
-    shieldMax: 3, heat: 0, score: 0, ghostDelta: null, multiplier: 1, chain: 0, chainTime: 0, target: '火星', passing: false, targetDistance: 0,
+    shieldMax: 3, heat: 0, score: 0, ghostDelta: null, multiplier: 1, chain: 0, chainTime: 0, target: '', passing: false, targetDistance: 0,
     eta: null, forecast: null, view: 'probe', warp: 1, banner: null, radio: null, toasts: [], hint: null, result: null,
 });

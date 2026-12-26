@@ -2,6 +2,7 @@
 // best run. Stored data may be old, damaged or edited by hand, so every field is checked on load.
 
 import { PHYSICS_SCALE } from '../lib/constants';
+import type { LanguageSetting } from '../lib/i18n';
 import { clamp } from '../lib/rng';
 import { NO_UPGRADES, UPGRADES, UpgradeId, UpgradeLevels, nextCost } from './upgrades';
 
@@ -12,6 +13,7 @@ const VERSION = 1;
 export type ViewSetting = 'probe' | 'cockpit' | 'top' | 'free';
 
 export interface Settings {
+    language: LanguageSetting;
     model: string;
     view: ViewSetting;
     showCourse: boolean;
@@ -70,6 +72,7 @@ export const PHYSICS_RANGE = {
 } as const;
 
 export const DEFAULT_SETTINGS: Readonly<Settings> = {
+    language: 'auto',
     model: 'pathfinder',
     view: 'probe',
     showCourse: true,
@@ -111,6 +114,9 @@ function readSettings(raw: Raw): Settings {
     for (const key of Object.keys(DEFAULT_SETTINGS) as (keyof Settings)[]) {
         if (typeof raw[key] === typeof DEFAULT_SETTINGS[key]) (out as unknown as Raw)[key] = raw[key];
     }
+    if (!['auto', 'ja', 'en'].includes(out.language)) out.language = DEFAULT_SETTINGS.language;
+    // This ship is no longer part of the game
+    if (out.model === 'lego_scooter') out.model = DEFAULT_SETTINGS.model;
     if (!['probe', 'cockpit', 'top', 'free'].includes(out.view)) out.view = DEFAULT_SETTINGS.view;
     out.musicVolume = asNumber(out.musicVolume, DEFAULT_SETTINGS.musicVolume, 0, 1);
     out.soundVolume = asNumber(out.soundVolume, DEFAULT_SETTINGS.soundVolume, 0, 1);

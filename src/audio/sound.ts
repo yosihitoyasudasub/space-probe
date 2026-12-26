@@ -6,6 +6,7 @@
 // to call again at any time.
 
 import type { Rating } from '../game/scoring';
+import { asset } from '../lib/asset';
 
 const ENGINE_LOOP = '/sounds/engine/thrust-loop.mp3';
 const FOLDER = '/sounds/fx/';
@@ -109,7 +110,7 @@ export class Sound {
 
     private async fetch(ctx: AudioContext, name: string, url: string): Promise<void> {
         try {
-            const response = await fetch(url);
+            const response = await fetch(asset(url));
             if (!response.ok) throw new Error(`${response.status}`);
             const buffer = await ctx.decodeAudioData(await response.arrayBuffer());
             this.buffers[name] = { buffer, from: Sound.firstSound(buffer) };

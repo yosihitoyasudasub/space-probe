@@ -6,6 +6,7 @@ import { GameEngine } from '../engine/engine';
 import { flightHud } from '../engine/hud';
 import { openProfile, profile } from '../engine/profile';
 import type { GameMode } from '../game/sim';
+import { tr, useLanguage } from '../lib/i18n';
 import { useStore } from '../lib/store';
 import AboutPanel from './AboutPanel';
 import Briefing from './Briefing';
@@ -33,6 +34,7 @@ const Game: React.FC = () => {
     const [screen, setScreen] = useState<Screen>('title');
     const [panel, setPanel] = useState<PanelName | null>(null);
     const [progress, setProgress] = useState(0);
+    const { known } = useLanguage();
     const paused = useStore(flightHud, (s) => s.paused);
     const result = useStore(flightHud, (s) => s.result);
 
@@ -107,8 +109,8 @@ const Game: React.FC = () => {
     const inFlight = screen === 'flight';
 
     return (
-        <main className={`game screen-${screen}`}>
-            <canvas ref={canvasRef} className="view" aria-label="太陽系を飛ぶ探査機の3D画面" />
+        <main className={`game screen-${screen} ${known ? '' : 'untranslated'}`}>
+            <canvas ref={canvasRef} className="view" aria-label={tr('太陽系を飛ぶ探査機の3D画面', '3D view of the probe flying through the solar system')} />
             <div ref={overlayRef} className="overlay" />
 
             {inFlight && !result && <FlightHud engine={engine} setRadar={setRadar} />}
@@ -134,7 +136,7 @@ const Game: React.FC = () => {
             {screen === 'title' && <TitleScreen onPlay={play} onPanel={openPanel} active={panel === null} />}
             {screen === 'briefing' && (
                 <Briefing
-                    action="飛行を開始"
+                    action={tr('飛行を開始', 'Start the flight')}
                     onClose={() => {
                         profile.set({ briefed: true });
                         sound.click();
@@ -144,18 +146,21 @@ const Game: React.FC = () => {
             )}
             {screen === 'loading' && (
                 <div className="loading" role="status">
-                    <p className="loading-title">発射準備中</p>
+                    <p className="loading-title">{tr('発射準備中', 'Preparing for launch')}</p>
                     <div className="meter loading-meter"><span style={{ transform: `scaleX(${progress})` }} /></div>
-                    <p className="loading-note">惑星と探査機を読み込んでいます</p>
+                    <p className="loading-note">{tr('惑星と探査機を読み込んでいます', 'Loading the planets and the probe')}</p>
                 </div>
             )}
             {screen === 'failed' && (
                 <div className="loading" role="alert">
-                    <p className="loading-title">3D画面を開始できませんでした</p>
+                    <p className="loading-title">{tr('3D画面を開始できませんでした', 'The 3D view could not be started')}</p>
                     <p className="loading-note">
-                        ブラウザのハードウェアアクセラレーション(WebGL)が有効か確認し、ほかのタブを閉じてからページを再読み込みしてください。
+                        {tr(
+                            'ブラウザのハードウェアアクセラレーション(WebGL)が有効か確認し、ほかのタブを閉じてからページを再読み込みしてください。',
+                            'Check that hardware acceleration (WebGL) is turned on in your browser, close other tabs and reload the page.',
+                        )}
                     </p>
-                    <button className="button primary" onClick={() => window.location.reload()}>再読み込み</button>
+                    <button className="button primary" onClick={() => window.location.reload()}>{tr('再読み込み', 'Reload')}</button>
                 </div>
             )}
 
@@ -163,7 +168,7 @@ const Game: React.FC = () => {
             {panel === 'missions' && <MissionsPanel onClose={closePanel} />}
             {panel === 'settings' && <SettingsPanel onClose={closePanel} />}
             {panel === 'about' && <AboutPanel onClose={closePanel} />}
-            {panel === 'howto' && <Briefing action="閉じる" onClose={closePanel} />}
+            {panel === 'howto' && <Briefing action={tr('閉じる', 'Close')} onClose={closePanel} />}
         </main>
     );
 };
